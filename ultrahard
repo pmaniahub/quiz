@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PMP Ultra Hard Quiz | PMania Hub</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom styles for the app */
+        .interact-disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        /* PMania Hub Branding Colors */
+        .header-bg {
+            background-color: #4a1ad1; /* Secondary Color (Purple) */
+        }
+        .header-text-color {
+            color: #4a1ad1;
+        }
+        .correct-answer {
+            background-color: #d1fae5; /* Tailwind green-100 */
+            border-color: #10b981; /* Tailwind green-500 */
+        }
+        .incorrect-answer {
+            background-color: #fee2e2; /* Tailwind red-100 */
+            border-color: #ef4444; /* Tailwind red-500 */
+        }
+        .progress-color {
+            background-color: #6a32f1; /* Secondary Gradient Start */
+        }
+        .button-color {
+            background-color: #4a1ad1;
+        }
+        .button-color:hover {
+            background-color: #3b15a8;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center font-sans p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl bg-white shadow-2xl rounded-xl overflow-hidden transform transition-all">
+        <header class="header-bg p-6 text-white">
+            <h1 class="text-3xl font-extrabold flex items-center">
+                <img src="/images/logo.png" alt="PMania Logo" class="h-8 w-auto mr-3 filter brightness-0 invert" onerror="this.onerror=null;this.src='https://placehold.co/32x32/FF8C00/ffffff?text=PM';">
+                PMP Ultra Hard Quiz (Q1-Q70)
+            </h1>
+            
+            <div id="filter-controls" class="mt-4 flex flex-col md:flex-row items-center space-y-2 md:space-y-0 md:space-x-4">
+                <label for="category-filter" class="font-medium text-sm">Filter by Category:</label>
+                <select id="category-filter" class="p-2 rounded-lg bg-white text-gray-800 text-sm focus:ring-2 focus:ring-white">
+                    <option value="All">All Categories (70)</option>
+                    <option value="Mindset/Principle">Mindset / Principle (Soft Skills, Conflict)</option>
+                    <option value="Agile/Hybrid">Agile / Hybrid (Scrum, MVP, Velocity)</option>
+                    <option value="Process Group/Traditional">Process Group / Traditional (Planning, Execution)</option>
+                    <option value="Terms/Tools">Terms / Tools (EVM, Monte Carlo, RBS)</option>
+                </select>
+                <p id="filtered-count" class="text-sm font-medium"></p>
+            </div>
+
+            <div id="progress-bar" class="h-2 mt-4 bg-gray-600 rounded-full">
+                <div id="progress-indicator" class="h-full progress-color rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+            <p id="progress-text" class="text-sm mt-1 font-medium"></p>
+        </header>
+
+        <main class="p-6 md:p-8">
+            <div id="question-card">
+                <p id="question-text" class="text-xl font-semibold mb-6 text-gray-800"></p>
+                
+                <div id="options-container" class="space-y-4">
+                    <!-- Options will be injected here -->
+                </div>
+
+                <div id="feedback-area" class="mt-8 p-4 md:p-6 rounded-xl bg-gray-50 border border-gray-200 hidden">
+                    <p class="font-bold text-lg mb-3 flex items-start">
+                        <span id="feedback-icon-container" class="mr-3 mt-1 flex-shrink-0"></span>
+                        <span id="feedback-title" class="text-xl"></span>
+                    </p>
+                    <div id="explanation-text" class="text-gray-700 text-base leading-relaxed"></div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="p-4 md:p-6 bg-white border-t border-gray-200 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+            <p id="score-text" class="text-xl font-bold header-text-color"></p>
+            <div class="flex space-x-3">
+                <button id="prev-button" class="bg-gray-300 text-gray-700 px-5 py-2.5 rounded-lg font-medium hover:bg-gray-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm">
+                    <i data-lucide="arrow-left" class="w-4 h-4 inline align-middle mr-1"></i> Previous
+                </button>
+                <button id="next-button" class="button-color text-white px-5 py-2.5 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm">
+                    Next <i data-lucide="arrow-right" class="w-4 h-4 inline align-middle ml-1"></i>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // --- QUIZ DATA: 70 Questions Extracted and Categorized ---
+
+        const originalQuizData = [
+            {
+                id: 1,
+                q: "A project manager is planning the construction of a new Public Library. The community and project stakeholders are having difficulty agreeing on the key features to be included in the final design. What should the project manager do?",
+                options: {
+                    A: "Facilitate a workshop to gather input from all stakeholders.",
+                    B: "Define the difference between essential and non-essential features.",
+                    C: "Involve design consultant to mediate stakeholder discussions.",
+                    D: "Identify the root cause of the stakeholder inability to agree on the project scope.",
+                },
+                correct: "D",
+                explanation: "The mindset dictates: 'Don't take an action unless you understand the problem.' When faced with a conflict or disagreement, the first step is to **assess the situation** by identifying the root cause of the problem (inability to agree on scope). Options A, B, and C are actions taken *after* assessment.",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 2,
+                q: "A project manager convenes an emergency session with the software development team to address significant bugs that are delaying the Project's delivery. The product owner suggests conducting a root cause analysis (RCA) to identify the underlying issues. What should the project manager do?",
+                options: {
+                    A: "Collaborate with the team to discuss the RCA suggestions and decide collectively on the next step.",
+                    B: "Encourage a lead developer to take charge of the RCA, fostering team autonomy.",
+                    C: "Coordinate with the quality assurance lead to refine testing processes based on the RCA outcome.",
+                    D: "Organize the session to ensure all team members contribute their insights and potential solutions.",
+                },
+                correct: "A",
+                explanation: "This is an **Agile project** (Product Owner). The team is self-leading and self-directing. The project manager's role is to act as a servant leader and coach. The best action is to bring the suggestion to the team and collaborate with them to collectively decide on whether and how to implement the RCA.",
+                type: "single",
+                category: "Agile/Hybrid",
+            },
+            {
+                id: 3,
+                q: "A project manager over seeing the launch of a new e-commerce platform discovers that the finance department has concerns about not being involved in the cost estimations and their potential impact on the project Returns. What should the project manager do **first**?",
+                options: {
+                    A: "Amend the stakeholder engagement plan to better integrate Finance in future plans.",
+                    B: "Document the exclusion of the finance team as a risk to project success.",
+                    C: "Maintain the project timeline and plan, scheduling a financial review before the Final Phase.",
+                    D: "Organize a meeting with the finance team to understand the concerns.",
+                },
+                correct: "D",
+                explanation: "When stakeholders express a concern, the principle is to **Assess First, Act Second**. Before updating plans (A), logging risks (B), or deferring the issue (C), the manager must meet with the finance team to thoroughly understand the nature and scope of their concerns.",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 4,
+                q: "As part of a project to integrate a new security feature into an online shopping platform, stakeholders have shown concerns over understanding the integration process during the planning phase. What should the project manager do to enhance stakeholders' understanding of the integration?",
+                options: {
+                    A: "Schedule regular demonstration sessions during each Sprint to show progress and integration steps.",
+                    B: "Arrange for the technical team to provide a detailed explanation before each Sprint begins.",
+                    C: "Organize a training session to educate stakeholders on the technical aspects of the integration.",
+                    D: "Provide detailed documentation on the integration process prior to the start of each Sprint phase.",
+                },
+                correct: "A",
+                explanation: "Stakeholders are typically less interested in technical details (B, C, D) and more in functionality. Regular **demonstrations** (like a Sprint Review/Demo in Agile) provide visual proof of progress and functionality, which is the most effective way to enhance stakeholder understanding and engagement.",
+                type: "single",
+                category: "Agile/Hybrid",
+            },
+            {
+                id: 5,
+                q: "A project manager is preparing for the Sprint planning sessions for a new feature in a Health Care system. This meeting aims to determine the amount of work for the upcoming Sprint. What **two** pieces of information are essential for the project manager to ensure the meeting is productive and efficient? (Select Two)",
+                options: {
+                    A: "Team performance metrics (Velocity)",
+                    B: "Updated risk assessment",
+                    C: "Product Marketplace goal",
+                    D: "Detailed product backlog",
+                    E: "Current project phase timeline",
+                },
+                correct: ["A", "D"],
+                explanation: "For Sprint Planning to determine *what* work can be done (commitment) and *how much* work the team can handle, two key inputs are mandatory: The **Detailed Product Backlog** (D) contains the prioritized features/user stories. The **Team Performance Metrics** (A, i.e., velocity) shows the historical capacity of the team.",
+                type: "multi",
+                category: "Agile/Hybrid",
+            },
+            {
+                id: 6,
+                q: "A project manager is leading a biotechnology research project characterized by significant ambiguity and unpredictability. A suggestion has been made to introduce a system to engage the quality of the project outputs effectively. What hybrid technique should the project manager employ to ensure quality assurance?",
+                options: {
+                    A: "Combine weekly Sprints with quarterly external audits to validate project standards.",
+                    B: "Merge traditional Milestone reviews with agile Sprint demonstrations.",
+                    C: "Adapt peer programming and customer feedback sessions.",
+                    D: "Integrate continuous integration tools with formal quality control checkpoints.",
+                },
+                correct: "C",
+                explanation: "Quality is ultimately defined as meeting **customer satisfaction**. **Peer Programming** reduces defects as code is written. **Customer Feedback Sessions** ensure the customer's voice is heard early and often, leading to a satisfied customer.",
+                type: "single",
+                category: "Agile/Hybrid",
+            },
+            {
+                id: 7,
+                q: "A project manager... team has prioritized creating a new user authentication system in the current Sprint. Midway through the Sprint two developers Express a desire to divert their efforts to optimize database queries anticipating future performance bottlenecks. What should the project manager do next?",
+                options: {
+                    A: "Allocate time for developers to present their optimization proposal at the next Sprint planning meeting.",
+                    B: "Reinforce the importance of adhering to the Sprint's primary goal of completing the authentication system.",
+                    C: "Request a special session to assess the potential impact of the database optimization on future Sprints.",
+                    D: "Support the developers' initiative by allocating a small portion of their time to start preliminary work on the database.",
+                },
+                correct: "B",
+                explanation: "In an Agile environment, the top priority during a Sprint is to **protect the Sprint Goal**. New or unscheduled work, even if beneficial, should not be introduced mid-Sprint. The manager must reinforce the team's commitment to the agreed-upon goal.",
+                type: "single",
+                category: "Agile/Hybrid",
+            },
+            {
+                id: 8,
+                q: "A project manager is overseeing the development of an enterprise resource planning system... The product owner is unsure about how to begin optimizing and prioritizing work. What should the project manager do?",
+                options: {
+                    A: "Guide the product owner on developing and optimizing a comprehensive product backlog.",
+                    B: "Have team members explained the integration of scrum and kanban principles to the product owner.",
+                    C: "Recommend the project team use visual management tools to improve workflow.",
+                    D: "Teach the product owner how to map out process flows to better understand task sequences.",
+                },
+                correct: "A",
+                explanation: "The Product Owner's primary responsibility is managing and prioritizing the work items in the **Product Backlog**. The Project Manager acts as a coach to stakeholders. Therefore, the manager should guide the Product Owner in their specific role.",
+                type: "single",
+                category: "Agile/Hybrid",
+            },
+            {
+                id: 9,
+                q: "The sponsors allocated a monetary award to recognize the team efforts based on the project management practice. What is the most appropriate action for the project manager?",
+                options: {
+                    A: "Distribute the entire award to the team members who work the longest hours.",
+                    B: "Organize a team building retreat to enhance morale for future projects.",
+                    C: "Use the award to fund professional development opportunity to benefit the team in future projects.",
+                    D: "Decide how to distribute the award based on informal feedback from the team.",
+                },
+                correct: "C",
+                explanation: "Team recognition should be meaningful, fair, and ideally provide **lasting benefit**. Funding **professional development** (C) invests in the team's capabilities and is superior to temporary boosts (B) or arbitrary distribution (A, D).",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 10,
+                q: "A project manager is overseeing the construction of a new community Recreation Center which needs to be developed quickly to meet the community's expectation. The team is skilled, stakeholders are engaged, and the community is excited. What should the project manager do to prioritize timely completion?",
+                options: {
+                    A: "Assign more resources to critical tasks without consulting the team.",
+                    B: "Develop a milestone based plan ensuring regular stakeholder involvement and communication.",
+                    C: "Monitor daily progress in a way that integrates input from team members to ensure alignment with project goals.",
+                    D: "Request an extension of the on the project deadline from sponsor.",
+                },
+                correct: "B",
+                explanation: "This is likely a **traditional project** (construction). To prioritize *timely completion*, a definitive plan with control points (**Milestones**) and proactive **stakeholder involvement** is required.",
+                type: "single",
+                category: "Process Group/Traditional",
+            },
+            {
+                id: 11,
+                q: "A project manager has begun a complex airport Expansion Project although the project is in the initiating phase the sponsor keeps asking for concrete dates for the most important project Milestones. When will the project manager be able to provide the requested information?",
+                options: {
+                    A: "After the initial risk assessments are completed to estimate timelines.",
+                    B: "At the end of the Planning Phase once detail schedule and risk assessments are completed.",
+                    C: "During the Execution phase when the project is underway and progress can be measured.",
+                    D: "Once the project Charter is signed as it outlines initial Milestones.",
+                },
+                correct: "B",
+                explanation: "The Initiating Phase (Project Charter) contains only **high-level** information. **Concrete dates** and detailed planning are the primary output of the **Planning Phase**.",
+                type: "single",
+                category: "Process Group/Traditional",
+            },
+            {
+                id: 12,
+                q: "A project manager is overseeing a large infrastructure project in a hierarchal organization. Some task needs to be reassigned to meet the next Milestone, but this change could be perceived as a negative reflection on the current assignees' performance. What should the project manager do?",
+                options: {
+                    A: "Assign the task to the most skilled member without further discussion.",
+                    B: "Hold a meeting to explain the changes and collaborate on reassigning tasks.",
+                    C: "Privately ask a senior member to take over the task and inform the others of the reassignment.",
+                    D: "Send an email to the team outlining the task changes and reasoning behind them.",
+                },
+                correct: "B",
+                explanation: "When a change affects team members, especially in a potentially negative way, the best approach is always to **confront the problem collaboratively**. A **meeting** (B) allows the PM to explain the reason and work *with* the team.",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 13,
+                q: "A project manager is leading a City Park renovation project. During a status meeting with City officials, the project manager provides an update about a significant deliverable. Some of the officials claimed they were not informed about this deliverable. What should the project manager do next?",
+                options: {
+                    A: "Confirm if the scope statement has been updated to include the deliverable.",
+                    B: "Meet with these officials to review the communication plan and clarify deliverables.",
+                    C: "Check the attendance records of these officials at prior project meetings.",
+                    D: "Review the project documents to ensure the deliverable was communicated.",
+                },
+                correct: "B",
+                explanation: "A communication failure has occurred. The manager must **address the issue directly** with the affected stakeholders (**confront the problem**). Checking attendance (C) is a negative action and should be avoided.",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 14,
+                q: "A key stakeholder complains that they never received the structural Integrity test status report. The project manager provides the report and the stakeholder notices that an important aspect of the structure was not tested. What tool should the project manager have used to **prevent** this situation?",
+                options: {
+                    A: "The communication log",
+                    B: "Requirements traceability Matrix",
+                    C: "Stakeholder register",
+                    D: "Quality management plan",
+                },
+                correct: "C",
+                explanation: "The primary problem is a **communication failure** ('never received the report'). The **Stakeholder Register** (C) documents the identified stakeholders and their specific communication requirements, preventing this oversight.",
+                type: "single",
+                category: "Process Group/Traditional",
+            },
+            {
+                id: 15,
+                q: "The project team is struggling to understand some critical aspects of the project scope. A senior subject matter expert (SME) from the organization headquarter is available for one week. What should the project manager do to benefit from the SME's presence?",
+                options: {
+                    A: "Conduct a workshop with the SME to address the team challenges.",
+                    B: "Discuss with the SME the specific scope issues the team is facing.",
+                    C: "Arrange for the SME to provide training sessions to the team.",
+                    D: "Have the SME review the project documentation for alignment.",
+                },
+                correct: "C",
+                explanation: "The team has a knowledge gap. The most effective use of a temporary Subject Matter Expert is for **knowledge transfer** or **training** (C), empowering the team to solve future problems independently.",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 16,
+                q: "Midway through the Sprint, the team receives feedback from the legal team regarding new data protection laws that the project might adhere to. Which **two** actions should the project manager take **next**? (Select Two)",
+                options: {
+                    A: "Direct the product owner to prioritize the data protection features in future Sprints.",
+                    B: "Request detailed information on the new laws from the legal department.",
+                    C: "Have the legal team implement the compliance measures.",
+                    D: "Plan the immediate integration of compliance requirements to mitigate any legal issues.",
+                    E: "Conduct an impact analysis for the team to understand how this law affects your project.",
+                },
+                correct: ["B", "E"],
+                explanation: "The two key steps in assessing a new external constraint are: 1) **Information Gathering** (B) to understand the requirements fully. 2) **Impact Analysis** (E) to determine how the requirements affect the project's constraints. Actions like prioritization (A) should only occur after assessment.",
+                type: "multi",
+                category: "Agile/Hybrid",
+            },
+            {
+                id: 17,
+                q: "A new software development project for a client is known for their vague requirements and challenging communication. Previous interactions have led to misunderstanding about the scope. What strategy should the project manager implement to **prevent** this?",
+                options: {
+                    A: "Apply a phase development approach to validate the scope at each milestone.",
+                    B: "Collaborate with a product owner to establish a clear Minimum Viable Product (MVP).",
+                    C: "Enhance team-client communication protocols to ensure better clarity and feedback.",
+                    D: "Implement a strict deliverable schedule to force clarity in client interaction.",
+                },
+                correct: "B",
+                explanation: "The most effective way to address **vague requirements** is by producing functional product increments. The **Minimum Viable Product (MVP)** (B) is the quickest way to gain concrete feedback, which clarifies requirements rapidly.",
+                type: "single",
+                category: "Agile/Hybrid",
+            },
+            {
+                id: 18,
+                q: "In the middle of a software development project following a **predictive** life cycle, the experienced team has expressed the desire to take on more decision-making responsibilities, traditionally handled by the project manager. What should you do?",
+                options: {
+                    A: "Schedule a meeting with Senior Management to seek their guidance on adjusting the decision-making process.",
+                    B: "Support the team initiatives to take on decision-making responsibilities while retaining final approval authority.",
+                    C: "Maintain the traditional decision-making structure with the project man receiving all decisions.",
+                    D: "Consult with sponsor to explore the option of delegating key post-delivery decisions with the team.",
+                },
+                correct: "B",
+                explanation: "The project manager should always support team growth and empowerment. In a **predictive** environment, the PM retains overall accountability and usually the **final approval authority** for major decisions (B).",
+                type: "single",
+                category: "Process Group/Traditional",
+            },
+            {
+                id: 19,
+                q: "The product owner has decided to release an early version (MVP). A key stakeholder, the vice president of marketing, is unhappy with the limited feature in the launch. What should the project manager do to ensure better satisfaction for future releases?",
+                options: {
+                    A: "Work with the team and stakeholders to adjust future release timelines based on expectations.",
+                    B: "Set up a process where stakeholders can provide feedback before future releases are finalized.",
+                    C: "Take control of the communication with the stakeholders to ensure everyone understands the MVP's purpose.",
+                    D: "Ask the sponsor to resolve the disagreement between the product owner and the vice president of marketing.",
+                },
+                correct: "B",
+                explanation: "The goal is **better satisfaction for future releases**. This means integrating the stakeholder's voice earlier. Setting up a formal **feedback process** (B) is the best mechanism to ensure their concerns are addressed.",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 20,
+                q: "The product owner suggests using a specialized project management tool that better integrates with agile workflow. What should the project manager do?",
+                options: {
+                    A: "Evaluate how the new communication tool could impact the current timelines and workflow before making a decision.",
+                    B: "Update the communication management plan to fully adapt the product owner's preferred tool and inform the team of the change.",
+                    C: "Have the team test the proposed tool on a small part of the project before deciding whether to implement it across the team.",
+                    D: "Continue using email for major announcements but use the new tool for daily agile interactions with the team.",
+                },
+                correct: "C",
+                explanation: "As a servant leader, the PM should facilitate a **collaborative decision** for team tools. Allowing the team to test the tool (C) ensures buy-in and verifies its usability.",
+                type: "single",
+                category: "Agile/Hybrid",
+            },
+            {
+                id: 21,
+                q: "During the development of a new cloud-based analytical platform, the team has concerns about certain product backlog items that are challenging to implement due to technical and resource limitations. What should the project manager recommend for the **product owner** to do next?",
+                options: {
+                    A: "Prioritize and address the impediment based on the impacts on the most valuable features on the platform.",
+                    B: "Conduct a risk assessment to evaluate how the impediment might affect the project timeline.",
+                    C: "Implement a phase-based approach to solving the issue starting with those that impact the current Sprint.",
+                    D: "Remove the challenging items and add new, less difficult items to the backlog.",
+                },
+                correct: "A",
+                explanation: "The Product Owner's core role is **prioritization based on value**. The PM should coach the PO to prioritize features that deliver the most value, and address impediments based on their impact on those high-value items.",
+                type: "single",
+                category: "Agile/Hybrid",
+            },
+            {
+                id: 22,
+                q: "A project manager new to Agile is overseeing the development of a software tool, aiming to prevent similar issues from previous projects like ill-defined scope and continuous scope expansion. What **proactive step** should the project manager take to establish clarity and prevent scope creep?",
+                options: {
+                    A: "Create a detailed timeline with Milestones to monitor project progress and control changes.",
+                    B: "Introduce a rigorous change management process to evaluate and approve additional features.",
+                    C: "Promote regular synchronization meetings between the project team to discuss project schedule and what work to do first.",
+                    D: "Organize workshops with all stakeholders to collaboratively create the project Charter and clearly define the **Definition of Done**.",
+                },
+                correct: "D",
+                explanation: "In Agile, the **Definition of Done (DoD)** is the single most effective proactive tool to prevent scope creep by providing clear, agreed-upon criteria for when a deliverable is truly finished.",
+                type: "single",
+                category: "Agile/Hybrid",
+            },
+            {
+                id: 23,
+                q: "Throughout a project, it becomes apparent that team members from different departments have different perspectives on what the final outcome of the project should be. What should the project manager do **first**?",
+                options: {
+                    A: "Facilitate a session to revise and clarify the project goal with the **entire team**.",
+                    B: "Meet with the sponsor to ensure alignment to the project objectives.",
+                    C: "Make sure the project outcome is aligned with the project Charter and scope statement.",
+                    D: "Assign the department heads the responsibility of resolving the issue.",
+                },
+                correct: "A",
+                explanation: "When confusion exists within the team about the objectives, the PM must **confront the issue** and lead a collaborative session to **clarify the goal** (A).",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 24,
+                q: "A project manager is overseeing the construction of a new manufacturing facility when an economic downturn **May** suddenly threaten the project's viability. What should the project manager do?",
+                options: {
+                    A: "Adjust the Project's Financial forecast to account for the economic downturn.",
+                    B: "Suggest to the sponsor that the project should be postponed.",
+                    C: "Redirect some project resources to support other essential projects.",
+                    D: "Identify and document a new **risk** and create a mitigation strategies.",
+                },
+                correct: "D",
+                explanation: "The word **'May'** indicates this is a potential future event, classifying it as a **Risk**. The PM must first identify, document, and plan a **mitigation strategy**.",
+                type: "single",
+                category: "Process Group/Traditional",
+            },
+            {
+                id: 25,
+                q: "A project manager is starting a highway Expansion Project... The State Transportation Department requested an initial environmental impact assessment after which they'll decide whether to continue. A team member suggests planning for the full Project based on past Trends. What should the project manager do **first**?",
+                options: {
+                    A: "Advise the team member to focus on the current deliverable.",
+                    B: "Review the charter to confirm the high level scope.",
+                    C: "Develop a detail plan for the entire project based on history.",
+                    D: "Confirm with the stakeholders and plan the full project scope.",
+                },
+                correct: "B",
+                explanation: "The project is in the initiating phase and awaiting a critical external decision. Before committing to detailed planning (C, D), the PM should pause and **review the Project Charter** (B) to confirm boundaries.",
+                type: "single",
+                category: "Process Group/Traditional",
+            },
+            {
+                id: 26,
+                q: "A project manager is overseeing the upgrade of an old manufacturing system... The project Charter is approved and the PMO has provided templates for all new projects. What should the project manager prioritize next?",
+                options: {
+                    A: "Align the project plan with the organization strategic goals working closely with Senior Management.",
+                    B: "Develop a training and **communication management plan** in collaboration with the team.",
+                    C: "Collaborate on a detailed budget and schedule, planning regular reviews with the finance team.",
+                    D: "Collaborate with the operation departments to minimize disruption during the upgrade.",
+                },
+                correct: "B",
+                explanation: "After initiation (Charter approved), the next step is Planning. To ensure successful collaboration in all subsequent planning activities, the PM should prioritize creating the **Communication Management Plan** in partnership with the team.",
+                type: "single",
+                category: "Process Group/Traditional",
+            },
+            {
+                id: 27,
+                q: "A project manager has just completed the development of a new city park and is preparing to transition the project to the city maintenance Department **before closing** the project. What should the project manager do?",
+                options: {
+                    A: "Verify all project deliverables have met according to the project plan.",
+                    B: "Conduct the final **inspection with the sponsor** to ensure all tasks in the WBS are complete.",
+                    C: "Ensure all project documentation is completed and archived.",
+                    D: "Conduct a final performance review with the stakeholders.",
+                },
+                correct: "B",
+                explanation: "The step immediately **before** closing (C, D) is **Verify Scope** (or Acceptance). This involves conducting a formal **inspection** of the final deliverable with the customer/sponsor.",
+                type: "single",
+                category: "Process Group/Traditional",
+            },
+            {
+                id: 28,
+                q: "A project manager needs to prioritize multiple projects within a portfolio and requires accurate budget estimates. The process must align with **Agile principles**. How should the budget for each project be estimated?",
+                options: {
+                    A: "Calculate the cost by estimating individual Task effort for the team considering the current **workload**.",
+                    B: "Leverage the combined expertise of the sponsor, product owner, and agile coach to derive budget estimates.",
+                    C: "Use analytical software to model potential costs based on predictive analysis and historical data.",
+                    D: "Have the product owner conduct a thorough requirements analysis with the team to forecast project budget.",
+                },
+                correct: "A",
+                explanation: "In Agile, the primary cost driver is the team. Estimates are based on the **team's capacity/velocity** and the effort required to deliver value. The team is best placed to estimate effort.",
+                type: "single",
+                category: "Agile/Hybrid",
+            },
+            {
+                id: 29,
+                q: "At the Project's retrospective, the team discusses that the product owner's expectation for the Sprint deliverables were not fully met. What **proactive measure** should the project manager have taken?",
+                options: {
+                    A: "Initiate a kickoff project Workshop to ensure all team members are trained on agile tools and techniques used for the project.",
+                    B: "Establish a risk management framework that specifically addresses potential misalignments between team outputs and stakeholders.",
+                    C: "Develop an integration plan to systematically align development work with ongoing marketing and sales strategy.",
+                    D: "Ensure the project **vision and objectives** for each Sprint were clearly communicated to all team members.",
+                },
+                correct: "D",
+                explanation: "If expectations were not met, the foundational cause is often a lack of clarity in objectives or product vision. The most proactive measure is continuously ensuring the **project vision and goals** are clearly understood by the team.",
+                type: "single",
+                category: "Agile/Hybrid",
+            },
+            {
+                id: 30,
+                q: "A developer encounters ambiguity regarding the **acceptance criteria** of a feature. What should the project manager do?",
+                options: {
+                    A: "Convene a meeting with the steering committee to discuss the feature.",
+                    B: "Initiate a discussion in the next team meeting to gather collective input.",
+                    C: "Refer the question to the technical architect to provide an expert interpretation.",
+                    D: "Collaborate with a **product owner** to resolve the ambiguity in the acceptance criteria.",
+                },
+                correct: "D",
+                explanation: "The **Product Owner (PO)** is the single source of truth for all requirements and is responsible for defining and clarifying the **Acceptance Criteria**.",
+                type: "single",
+                category: "Agile/Hybrid",
+            },
+            {
+                id: 31,
+                q: "During the execution phase of a development project the team encounters a technical challenge that **jeopardizes** the scheduled delivery of key functionalities. The technical team has indicated a delay. What should the project manager do **next**?",
+                options: {
+                    A: "Schedule an emergency meeting with **all** stakeholders to brainstorm Solutions.",
+                    B: "Initiate a quick training session for the technical team to enhance their problem-solving capabilities.",
+                    C: "Record the problem, its impact, and urgency in the project **issue log** for structured tracking.",
+                    D: "Organize a team building event to boost morale and encourage Innovative thinking for problem.",
+                },
+                correct: "C",
+                explanation: "The challenge has occurred and is impacting the schedule (it's an **Issue**). The foundational step in issue management is formal documentation in the **Issue Log**.",
+                type: "single",
+                category: "Process Group/Traditional",
+            },
+            {
+                id: 32,
+                q: "During a pivotal project phase it is revealed that critical stakeholders did not attend a meeting focusing on confirming project strategic alignment... resulting in their feedbacks being overlooked. This oversight had led to conflicts within the decision-making process. What should the project manager do **first**?",
+                options: {
+                    A: "Initiate a discussion to directly address and **understand the concern**.",
+                    B: "Distribute a detailed meeting summary and request written feedback from the absent shareholders.",
+                    C: "Conduct a formal risk assessment to evaluate the impact of missing concerns input.",
+                    D: "Develop a contingency plan to navigate potential project delays or changes.",
+                },
+                correct: "A",
+                explanation: "The PM must always **confront the problem** by initiating dialogue and striving to **understand the root cause** (A). This is the 'Assess First' mindset.",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 33,
+                q: "A pivotal team member informs the project manager of their intended resignation... Their contribution is critical to meeting the Project's upcoming deadline. What should the project manager do?",
+                options: {
+                    A: "Have a senior team member hold a meeting to reassess task allocation and address any concern.",
+                    B: "Update the project risk register to reflect the potential impact on the project timeline.",
+                    C: "Brief the stakeholders on the situation to set realistic expectations about potential delays.",
+                    D: "Proactively **collaborate with all members** to formulate a plan for transition and mitigate project disruption.",
+                },
+                correct: "D",
+                explanation: "The PM's priority is project continuity and team support. The most effective step is to **collaborate with the entire team** (the experts) to create a shared transition plan (D).",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 34,
+                q: "Some tasks are estimated at Five Points while others extend up to 200 points. To enhance the project accuracy in scheduling, what should the project manager encourage the team to do?",
+                options: {
+                    A: "Recommend **dividing task into subtasks** to improve manageability and estimation accuracy.",
+                    B: "Have the team use new estimation technique that better reflects the complexity.",
+                    C: "Encourage the adaptation of a fixed point system for all tasks.",
+                    D: "Have the team recalibrate the point system to better differentiate simple and complex tasks.",
+                },
+                correct: "A",
+                explanation: "Large estimates (like 200 points) introduce high uncertainty. The technique to improve accuracy for large work items is **decomposition**—breaking them down into smaller, better-understood components.",
+                type: "single",
+                category: "Agile/Hybrid",
+            },
+            {
+                id: 35,
+                q: "A tech startup is gearing up to launch a groundbreaking app... they encounter **uncertainty** in Project specifications. They're not sure how stakeholders will use the product. What should the project manager take to ensure the project stays on track?",
+                options: {
+                    A: "Incorporate insights from technology Consultants.",
+                    B: "Establish a comprehensive Risk management framework to anticipate and mitigate potential delays.",
+                    C: "Assess the team and proposing a **Minimum Viable Product (MVP)**.",
+                    D: "Organize Workshops the project team to solidify the Project's technical requirement.",
+                },
+                correct: "C",
+                explanation: "The root cause is **uncertainty** regarding user needs. The most effective Agile solution to reduce this uncertainty is the **MVP** (C), which delivers core functionality quickly to gather concrete feedback.",
+                type: "single",
+                category: "Agile/Hybrid",
+            },
+            {
+                id: 36,
+                q: "The project manager notices a growing list of logistical challenges... leading to **potential risk** for the event success. What should the project manager do?",
+                options: {
+                    A: "Schedule additional planning sessions specifically focus on logistical challenges.",
+                    B: "Assign a dedicated team to focus solely on identifying and resolving logistical issues.",
+                    C: "Prioritizing the logistical challenges based on their their **potential impact** on the event.",
+                    D: "Increase the frequency of Team meetings to ensure more regular updates on challenges.",
+                },
+                correct: "C",
+                explanation: "When faced with a multitude of risks, the PM's immediate duty is risk analysis, which involves **prioritizing** them based on their calculated severity (Probability x Impact).",
+                type: "single",
+                category: "Process Group/Traditional",
+            },
+            {
+                id: 37,
+                q: "Feedback indicates that some stakeholders find the information either **too technical or too general**. What should you do **first**?",
+                options: {
+                    A: "Initiate a one-on-one briefing for stakeholders needing detailed explanations.",
+                    B: "Organize a workshop to keep them informed.",
+                    C: "Evaluate the **specific needs** of the stakeholders.",
+                    D: "Launch a Project Blog that provides updates in varying level of details.",
+                },
+                correct: "C",
+                explanation: "The issue is a failure to **tailor communication** to the audience. Before implementing any solution (A, B, D), the PM must first **assess** the situation by determining the specific content needs of the affected stakeholders.",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 38,
+                q: "During the deployment phase... the project encounters **significant delays**. What action should the project manager take?",
+                options: {
+                    A: "Increase the frequency of project status meeting to enhance communication.",
+                    B: "Reallocate resources to the most delayed aspect of the project.",
+                    C: "Adjust the timeline to accommodate unexpected delay.",
+                    D: "Facilitate a **collaborative session with the team** to pinpoint and tackle the delays.",
+                },
+                correct: "D",
+                explanation: "When faced with an issue like a delay, the PM should utilize the expertise of the team. Facilitating a **collaborative problem-solving session** (D) is the most direct way to analyze the root cause and develop solutions.",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 39,
+                q: "A key stakeholder requests that a critical infrastructure component be delivered **two weeks ahead of schedule**. The PM determines that accessing the schedule is possible by **overlapping** certain processes. What is the most effective course of action?",
+                options: {
+                    A: "Re-evaluate the project scope to identify non-essential elements that can be postponed.",
+                    B: "Adjust the timeline by sequencing work to allow for **parallel activity**.",
+                    C: "Increase the budget to allow for overtime and additional resources.",
+                    D: "Use advanced technology to automate certain construction process.",
+                },
+                correct: "B",
+                explanation: "Compressing a schedule by overlapping sequential activities is called **Fast Tracking**. This is achieved by scheduling activities to run in parallel (B).",
+                type: "single",
+                category: "Process Group/Traditional",
+            },
+            {
+                id: 40,
+                q: "At the onset of a software development project, the project manager is tasked with devising a strategy for assessing the contribution of each developer... What should be the project manager **Next Step**?",
+                options: {
+                    A: "Arrange for regular one-on-one meetings with each developer to discuss and document their progress.",
+                    B: "Develop clear **quantifiable criteria** for evaluating developers' performance and communicate these standards.",
+                    C: "Utilize software development metrics like lines of code to directly measure developers' productivity.",
+                    D: "Conduct Anonymous surveys among team members to gather insights on individual contributions.",
+                },
+                correct: "B",
+                explanation: "For any performance system, the **Next Step** must be establishing the ground rules. The PM is ethically required to define clear, fair, and objective performance criteria and **communicate them openly**.",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 41,
+                q: "A key stakeholder expressed concerns over a Project's approach, fearing it wouldn't meet the intended environmental goals and will exceed the initial forecast. What should the project manager do **first**?",
+                options: {
+                    A: "Organize a meeting with the stakeholder to **understand the concerns** and identify potential involvements.",
+                    B: "Launch a pilot phase to demonstrate the project Effectiveness and adjust based on early results.",
+                    C: "Enhance communication with the stakeholder by providing regular updates and involving them more closely in Project planning process.",
+                    D: "Outline the long-term benefits and sustainability impacts of the project emphasizing its alignment with broader environmental objectives.",
+                },
+                correct: "A",
+                explanation: "The PM must follow the 'Assess First, Act Second' mindset. When stakeholders express concern, the immediate action is to meet with them to fully **understand the root cause** and clarify their position.",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 42,
+                q: "The initial phase... is **behind schedule** impacting the subsequent software implementation phase... What course of action should the project manager take?",
+                options: {
+                    A: "Negotiate with other project managers for temporary resource sharing to expedite the hardware upgrade.",
+                    B: "Initiate an **assessment to evaluate the impact** of the delay of the overall project timeline.",
+                    C: "Implement a reward system for the technical team to incentivize faster completion.",
+                    D: "Engage a consultant to provide expert advice on streamlining the hardware.",
+                },
+                correct: "B",
+                explanation: "A delay is an issue. Before taking any corrective action (A, C, D), the PM must first **analyze the impact** (B) of the issue on all project constraints (schedule, cost, resources).",
+                type: "single",
+                category: "Process Group/Traditional",
+            },
+            {
+                id: 43,
+                q: "The project manager is faced with conflict between the design team and the environmental Consultants regarding the feasibility of the proposed turbine placement. What should the project manager take to resolve this conflict?",
+                options: {
+                    A: "Proceed with the Design's recommendation to maximize energy output.",
+                    B: "Organize a **collaborative session** to discuss the impact and find a compromise.",
+                    C: "Consult an independent review of the turbine's placement.",
+                    D: "Postpone the decision on a turbine until further data is available.",
+                },
+                correct: "B",
+                explanation: "When conflicts arise between functional experts, the PM's primary role is to **facilitate collaboration** (B) to help the experts reach a consensus or acceptable compromise.",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 44,
+                q: "After a new project is executed, an executive suggests incorporating new add-on to provide more function to the product. What should the project manager do?",
+                options: {
+                    A: "Update the product immediately to include the suggested scenario without formal approval.",
+                    B: "Note the suggestion for inclusion in a separate risk assessment document.",
+                    C: "Integrate this executive feedback into an appendix of the current report.",
+                    D: "Encourage the executive to formalize the suggestions to a **change request** process.",
+                },
+                correct: "D",
+                explanation: "Any suggestion for new functionality is a scope change. The PM must ensure the formal **change request** process is followed to properly assess the impact.",
+                type: "single",
+                category: "Process Group/Traditional",
+            },
+            {
+                id: 45,
+                q: "The project manager observes that although team moral is high, meetings often diverge into unrelated conversations causing them to overrun. What is the most effective **initial action** for the PM to take?",
+                options: {
+                    A: "Schedule shorter meeting to encourage more focused discussions.",
+                    B: "Designated time keeper to ensure meeting adherence to schedule times.",
+                    C: "**Emphasize the meeting objectives and agenda** at the beginning of each session.",
+                    D: "Introduce a digital platform for a team member to share non-project related discussions.",
+                },
+                correct: "C",
+                explanation: "The easiest, fastest, and lowest-impact **initial action** to prevent meetings from going off-topic is to clearly state and reinforce the **purpose and agenda** (C) at the start.",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 46,
+                q: "One of the key technical analysts, although exceptionally knowledgeable, rarely contributes to group discussions despite engaging actively in private conversations. What should you do?",
+                options: {
+                    A: "Schedule a dedicated session where only the technical analyst presents their finding to the team.",
+                    B: "**Actively solicit the analyst's input** during meetings emphasizing the importance of their expertise.",
+                    C: "Create an anonymous feedback mechanism where the analyst can submit their insights without speaking up.",
+                    D: "Wait for the analyst to naturally become more comfortable and contribute to discussions at their own pace.",
+                },
+                correct: "B",
+                explanation: "The PM must use facilitation skills to ensure all voices are heard. **Actively soliciting** (B) the analyst's input provides a gentle nudge and validates their expertise, making it more likely they will contribute publicly.",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 47,
+                q: "The QA team informs the PM that several key features **do not meet the predefined specifications** agreed upon with the client. Correcting these issues will **delay the project** by several weeks. What should you do **next**?",
+                options: {
+                    A: "Prioritize the work to meet the agreed specifications accepting the project timeline may need to be extended.",
+                    B: "Suggest a partial delivery of the project to the client with non-compliant features to be updated in future release.",
+                    C: "Propose a compromise on a specification to the client reducing the scope to match your current state.",
+                    D: "Consult with the **development team** to find a faster solution that could **reduce the delay** while attempting to meet the specification.",
+                },
+                correct: "D",
+                explanation: "The first action upon learning of a quality defect that causes a delay is to consult the experts—**the development team**—to explore technical options for remediation or schedule compression (D) before communicating the problem or making commitment changes.",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 48,
+                q: "A specialist... is unexpectedly required to take extensive medical leave. The specialist's task are now at risk of delay as they were the sole individual equipped with the necessary expertise. What **proactive measure** could a project man have taken to mitigate the risk?",
+                options: {
+                    A: "Build a **cross-functional team**.",
+                    B: "Distribute The Specialist task among several members from the project onset.",
+                    C: "Establish a comprehensive documentation practice for all project task.",
+                    D: "Allocate additional funds to hire temporary Specialists if needed.",
+                },
+                correct: "A",
+                explanation: "The failure point was relying on one expert. The most proactive way to prevent single points of failure is by designing the team to be comprised of **generalizing specialists** in a **cross-functional team** (A).",
+                type: "single",
+                category: "Agile/Hybrid",
+            },
+            {
+                id: 49,
+                q: "The goal is to understand the likelihood of a project completion within the defined perimeters and to identify which variable most significantly impact the project outcome **using many different perspectives**. What technique should the project manager apply to evaluate and address the risk?",
+                options: {
+                    A: "Developing a Risk Breakdown Structure (RBS)",
+                    B: "Conducting a sensitivity analysis",
+                    C: "Utilize a cause and effect diagram",
+                    D: "**Monte Carlo** simulation",
+                },
+                correct: "D",
+                explanation: "Running analysis 'using many different perspectives' and modeling the 'likelihood of completion' under thousands of variables is the definition of **Monte Carlo Simulation** (D).",
+                type: "single",
+                category: "Terms/Tools",
+            },
+            {
+                id: 50,
+                q: "The project manager learns that upcoming **regulatory changes will affect data handling processes** within the system. The change are expected to be enforced shortly after the Project's planned completion date. What is the most appropriate action for the project manager to ensure the projects remain compliant with the new regulation?",
+                options: {
+                    A: "Incorporate the regulations into the Project's risk log for future analysis.",
+                    B: "Plan to address the regulation in the next CRM system development.",
+                    C: "**Integrate discussion of the regulatory changes into the current project phases**.",
+                    D: "Request immediate detailed information during the next product update meeting.",
+                },
+                correct: "C",
+                explanation: "Since the law is guaranteed to take effect and will impact the delivered product, the PM must treat it as a mandatory requirement and ensure compliance in the current project, immediately **integrating the necessary analysis and changes into the current phases**.",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            // Q51 - Q70
+            {
+                id: 51,
+                q: "During a mobile application development project the project manager faces significant uncertainty regarding user preferences and the effectiveness of proposed features. The initial user feedback has been inconclusive... What is the best course of action for the project manager to ensure the project aligns with users expectations?",
+                options: {
+                    A: "Finish developing the application and correct all features not align with users expectation.",
+                    B: "Proceed with the creation of an **MVP (Minimum Viable Product)** to gain focused user feedback.",
+                    C: "Pause development efforts until a comprehensive market analysis provides clear guidance on user preference.",
+                    D: "Instruct the development team to incorporate the most popular features of complete an application to ensure relevance.",
+                },
+                correct: "B",
+                explanation: "The most effective way to address uncertainty in user preferences, especially in an agile/development context, is to release a **Minimum Viable Product (MVP)** to the market quickly to gather concrete usage data and feedback.",
+                type: "single",
+                category: "Agile/Hybrid",
+            },
+            {
+                id: 52,
+                q: "A manufacturing project involving two distinct operational teams (one traditional, one Green Technology) needs to evaluate the impact of **new environmental regulations** on combined operation. What is the most effective action for the project manager to ensure compliance and seamless integration?",
+                options: {
+                    A: "Organize a collaborative workshop with representative from both teams to discuss compliance strategies.",
+                    B: "Conduct a separate workshop for each team to allow for focused discussion on adapting their specific operation.",
+                    C: "Facilitate individual strategy session with each team to outline their approach, followed by a joint session.",
+                    D: "Assemble a panel of regulatory experts to provide guidance and recommendations to both teams.",
+                },
+                correct: "A",
+                explanation: "The challenge is integrating processes and understanding shared regulations between *two* teams. The PM should use a collaborative approach to foster mutual understanding and ensure compliance solutions are compatible for both groups.",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 53,
+                q: "The goal on a project is to foster a culture of cooperation that drives the teams towards exceptional performance... The project manager decides to adapt a **servant leadership** approach. What should the project manager do to effectively embody servant leadership?",
+                options: {
+                    A: "Implement a competitive reward system to incentivize individual Excellence Drive project outcome.",
+                    B: "Direct the team to refine their strategies continuously until they devise an unbeatable plan for the project execution.",
+                    C: "Evaluate the project scope meticulously and set clear prioritized goal to encourage team alignment and focus.",
+                    D: "Establish a clear project goals and nurture a **supportive environment** that enables team members to Excel and contribute to their fullest potential.",
+                },
+                correct: "D",
+                explanation: "Servant leadership focuses on serving the team's needs (removing impediments, coaching) and enabling them to self-organize and excel by creating a **supportive environment**. Directing and setting priorities (B, C) or creating competition (A) is antithetical to servant leadership.",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 54,
+                q: "A key analyst departs, necessitating the swift assimilation of new members who lacks familiarity with the Project Specific challenges and objectives. The extensive project documentation exists, yet the Project's complexity might hinder rapid comprehension. What **proactive measure** should a project manager Implement to ensure new members effective integration?",
+                options: {
+                    A: "Arrange for the new member to Shadow an experienced team member for Hands-On learning.",
+                    B: "Encourage the new member to study the documents thoroughly and followed by a session to discuss their role.",
+                    C: "Schedule a series of training webinars on a projects methodology and technologies.",
+                    D: "Facilitate a workshop with with the team focusing on projects complex areas to ensure all current members and new member attend.",
+                },
+                correct: "A",
+                explanation: "When documentation is insufficient for rapid learning (due to complexity), a hands-on approach like **shadowing (A)** or peer learning is the most effective way to integrate new members, providing contextual, immediate, and deep knowledge transfer.",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 55,
+                q: "An Agile project manager notices that a lead analysis is habitually passing off less complex analyst work to newer team members, claiming it allows them to concentrate on the more intricate aspects of the project. What should the project manager do?",
+                options: {
+                    A: "Develop a rotational task assignment system to ensure all members gain experience across a range of tasks.",
+                    B: "Directly assigned tasks based on the complexity to Ure each team member works with their capability.",
+                    C: "Establish a mentorship program where senior members guide Junior members to complex tasks.",
+                    D: "Organize a **team discussion** during the next project update meeting to evaluate the **effectiveness** of the current task allegation method.",
+                },
+                correct: "D",
+                explanation: "In an Agile, self-organizing team, the team's working method should not be unilaterally stopped (A, B, C). The PM should investigate the rationale and impact. The first step is to bring the issue to the team for discussion and **collective evaluation** to see if this pattern is actually beneficial or detrimental.",
+                type: "single",
+                category: "Agile/Hybrid",
+            },
+            {
+                id: 56,
+                q: "As a critical update to an e-commerce platform nears completion the project manager receives a last minute request from stakeholders for additional features... potentially affected the launch timeline. What should the project manager do?",
+                options: {
+                    A: "Expedite the process by incorporating the new features into the plan.",
+                    B: "Calculate the additional cost and request an immediate increase in budget.",
+                    C: "Reject the the request outright and maintain focus.",
+                    D: "Discuss the implementation of the request for development and presents **feasible solutions** to the stakeholders.",
+                },
+                correct: "D",
+                explanation: "Never reject a change outright (C). The PM must first discuss the request with the team to determine feasibility and impact, and then present the stakeholders with assessed options (which might include a delay, scope reduction, or deferral) to allow them to make a final, informed decision.",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 57,
+                q: "A project manager faces skepticism from government Partners about the project duration achievement due to **limited visibility** into the project progress. What action should the project manager take to address this?",
+                options: {
+                    A: "Initiate a monthly newsletter focusing on project Milestones and challenges.",
+                    B: "Arrange for a series of workshop with the project beneficiaries to directly showcase the Project's impact.",
+                    C: "Organize a virtual meeting with government Partners discuss **how they would like** project updates to be done and yield any questions.",
+                    D: "Compile an extensive report on Project outcomes and plan activities to be distributed quarterly.",
+                },
+                correct: "C",
+                explanation: "The core issue is a mismatch between what the partners need and what they are receiving (limited visibility). The PM must **tailor communication** by asking the stakeholders directly how they want to receive updates to ensure the information is valuable and relevant.",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 58,
+                q: "A significant update from regulatory bodies requires adjustment to several key features of the app. The **agile** project manager arranges a meeting with the responsible regulatory officer... What action should the project manager take to ensure these updates are efficiently integrated into the scope?",
+                options: {
+                    A: "Request that the compliance officer formalize a regulatory updates and write and submit them for approval from the Change Control Board.",
+                    B: "Encourage a compliance to detail regulatory changes for inclusion in the **product backlog**.",
+                    C: "Instruct the compliance office and immediately communicate the changes to the develop team in the next daily scrum.",
+                    D: "Ask compliant off to assess the plan and suggest modification to accommodate the new regulation.",
+                },
+                correct: "B",
+                explanation: "In an Agile project, all new work, including mandatory regulatory updates (which change scope), must be prioritized by the Product Owner and enter the system via the **Product Backlog** (B). The PM facilitates this entry.",
+                type: "single",
+                category: "Agile/Hybrid",
+            },
+            {
+                id: 59,
+                q: "The integration process is more cumbersome than anticipated, significantly slowing down progress. This is due to a newly implemented **IT protocol** designed to enhance security. What should you do next?",
+                options: {
+                    A: "Introduce additional training session for the team on the new it protocol.",
+                    B: "Require the team to double their efforts to meet the deadline despite the protocol.",
+                    C: "Organize a workshop to identify workarounds to the it protocol that does not compromise security.",
+                    D: "Initiate discussion with **IT leadership and the team** to understand the protocol implementation and how best to facilitate the project.",
+                },
+                correct: "D",
+                explanation: "The PM must gather all relevant parties (the team experiencing the issue and the IT leaders who own the protocol) to collaboratively find a solution that satisfies both the project goal and the mandatory security requirement.",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 60,
+                q: "An app development project manager is approached by a stakeholder with a request to add a feature that mirrors the functionality of something developed in a previous Sprint. The stakeholder is looking for a **quick estimation** on how this addition might affect schedule and cost. What steps should you take to accurately provide this?",
+                options: {
+                    A: "Calculate the new feature impact by comparing it with the total budget and adjust based on the proportion of work already completed.",
+                    B: "Meet with the product owner to help you with the estimate schedule.",
+                    C: "Schedule review the **agile user stories and velocity metrics** from previous Sprint related to similar feature to estimate the effort required for the new addition.",
+                    D: "Initiate a detail risk analysis incorporate a new feature focus on potential schedule overruns and budget.",
+                },
+                correct: "C",
+                explanation: "For a 'quick estimate' on an Agile project, the most reliable approach is **relative estimation**. Since the feature mirrors past work, leveraging **historical velocity and story points** (C) from similar, completed user stories provides the fastest and most grounded estimate.",
+                type: "single",
+                category: "Terms/Tools",
+            },
+            {
+                id: 61,
+                q: "A project manager notices a significant **variances** between the plan and actual performance metrics. The key deliverables are at risk of being delayed due to these discrepancies. What should the project manager do **first** to ensure the Project's objectives are being met?",
+                options: {
+                    A: "Adjust the timeline and communicate the changes to all stakeholders.",
+                    B: "Conduct a detailed **analysis of the performance data to identify root causes**.",
+                    C: "Request additional resources to accelerate Project work and meet scheduled targets.",
+                    D: "Reassess the project management strategies to better align with current challenges.",
+                },
+                correct: "B",
+                explanation: "When performance variances (like those revealed by EVM) are detected, the **first step is analysis** to determine the *cause* of the variance (Why did performance drop?). Action (A, C, D) should only be taken after the root cause is understood.",
+                type: "single",
+                category: "Process Group/Traditional",
+            },
+            {
+                id: 62,
+                q: "A large infrastructure project is facing a challenge of **sudden regulatory changes** that **could potentially** impact the scope and cost. The project is currently on track. What should you do **first**?",
+                options: {
+                    A: "Update the budget and timeline immediately.",
+                    B: "Initiate a stakeholder meeting to discuss the impacts and adjustments.",
+                    C: "Conduct a **comprehensive review of the regulatory changes** to understand their implications on all project aspects.",
+                    D: "Implement the regulatory changes.",
+                },
+                correct: "C",
+                explanation: "The keywords 'could potentially' indicate this is a **risk** or external uncertainty. The first step is to **assess the impact** of this new information on all project constraints before taking action (A, D) or discussing it with stakeholders (B).",
+                type: "single",
+                category: "Process Group/Traditional",
+            },
+            {
+                id: 63,
+                q: "A construction project is running over budget due to high cost of materials. The project team suggests using less durable materials, simplifying the design, or eliminating non-essential features. Which approach should the project manager use to address costs while ensuring the building meets its intended purpose?",
+                options: {
+                    A: "Earned Value Management (EVM)",
+                    B: "Value Engineering",
+                    C: "Critical Path Method (CPM)",
+                    D: "Monte Carlo Simulation",
+                },
+                correct: "B",
+                explanation: "The process of identifying ways to achieve the same function or performance at a lower cost, often by finding cheaper material alternatives or simplifying design *without compromising quality*, is called **Value Engineering**.",
+                type: "single",
+                category: "Terms/Tools",
+            },
+            {
+                id: 64,
+                q: "During a project Charter review session a **dispute arises between the sponsor and the product owner** witnessed by the team and other stakeholders. What should the project manager do to manage a conflict and continue the project?",
+                options: {
+                    A: "Propose a follow-up session to address unresolved issues after the meeting.",
+                    B: "Facilitate the meeting actively using **conflict resolution strategies** to manage the dispute and maintain team cohesion.",
+                    C: "Adjourn the meeting immediately, suggesting a cooling-off period.",
+                    D: "Arrange a separate conflict resolution session with a neutral facilitator to assist parties.",
+                },
+                correct: "B",
+                explanation: "The PM should address the conflict immediately and directly (confront the problem) to prevent it from escalating or disrupting the meeting. Using **active conflict resolution techniques** to manage the disagreement in real-time is the most proactive solution.",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 65,
+                q: "A project manager is tasked with organizing risk for a new infrastructure project. The team is concerned the Risk Breakdown Structure (RBS) may become overly complex and difficult to manage. What should the project manager do to create an effective and manageable RBS?",
+                options: {
+                    A: "Develop a simple categorization scheme that only includes high priority risk.",
+                    B: "Use an existing RBS from a similar project and adapt it to the current project needs.",
+                    C: "Create a detailed RBS with multiple subcategories to capture all potential risks.",
+                    D: "Involve **key stakeholders** in development of the RBS to ensure it's comprehensive and manageable.",
+                },
+                correct: "D",
+                explanation: "The quality and manageability of planning documents (like the RBS) are improved by **collaboration**. Involving stakeholders ensures the structure reflects all relevant domains and is structured in a way that is acceptable to those who will use it.",
+                type: "single",
+                category: "Process Group/Traditional",
+            },
+            {
+                id: 66,
+                q: "A project manager decides to implement **value engineering**... The goal is to improve the ratio of function to cost... What should the project manager do **first**?",
+                options: {
+                    A: "Have the team conduct a brain storming session to remove functions for cost reduction.",
+                    B: "Focus solely on reducing cost even if it means compromising on functionality.",
+                    C: "Engage with stakeholder to **understand the critical functions** and features required.",
+                    D: "Implement all proposed changes immediately to maximize cost savings.",
+                },
+                correct: "C",
+                explanation: "Value Engineering aims to achieve the same function at a lower cost. Before starting the optimization phase (A, D), the PM must **confirm the essential functions** with the customer (stakeholders) to know what must be preserved.",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 67,
+                q: "During a value engineering Workshop, a team member suggests replacing a component with a cheaper alternative that **slightly reduces performance** but saves a significant amount of money. What should the project manager do to determine if this solutions aligns with value engineering?",
+                options: {
+                    A: "Approve the change as it reduces overall project cost.",
+                    B: "Reject the change as it reduces performance.",
+                    C: "Evaluate if the reduction in performance **impacts the critical project functionality** or customer acceptance.",
+                    D: "Implement the change if it does not require additional stakeholder approval.",
+                },
+                correct: "C",
+                explanation: "The principle of Value Engineering is to maintain **required function/value**. A PM must assess if the 'slight reduction' impacts the *critical* required functions defined by the customer. If the core function is maintained, the change might be acceptable.",
+                type: "single",
+                category: "Mindset/Principle",
+            },
+            {
+                id: 68,
+                q: "A large infrastructure project is facing scheduled delays. The project manager wants to use advanced forecast techniques to predict the future status and progress... The project team has been using **EVM** to track progress. What should the project manager do to forecast the project completion date accurately?",
+                options: {
+                    A: "Apply the SPI to the remaining work and calculate an AC.",
+                    B: "Conduct a Monte Carlo simulation to account for potential variations in the schedule.",
+                    C: "Use CPM to reevaluate the timeline.",
+                    D: "Implement rolling wave planning to adjust future work plans.",
+                },
+                correct: "A",
+                explanation: "Since the team is using **EVM (Earned Value Management)**, the best formula-based forecasting method for time (schedule) is to calculate the **Estimate at Completion (EAC)** for time, which involves using the current Schedule Performance Index (SPI) to project the likely finish date.",
+                type: "single",
+                category: "Terms/Tools",
+            },
+            {
+                id: 69,
+                q: "A software development project is lacking behind the planned schedule. The sponsor is concerned about meeting the upcoming Milestone. What **technique** should the project manager use to address the sponsor's concern and **predict the project completion date**?",
+                options: {
+                    A: "Create a trend analysis using historical performance data.",
+                    B: "Apply EVM to calculate the time variance.",
+                    C: "Use a three-point estimation to forecast future tasks.",
+                    D: "Perform a resource level analysis to optimize resource allocation.",
+                },
+                correct: "B",
+                explanation: "To *predict the project completion date* and address performance concerns, **Earned Value Management (EVM)** is the most appropriate technique. Calculating the **Schedule Variance (SV)** and **Schedule Performance Index (SPI)** will quantify the delay, and the Estimate at Completion (EAC) will forecast the predicted end date.",
+                type: "single",
+                category: "Terms/Tools",
+            },
+            {
+                id: 70,
+                q: "A construction project is experiencing significant delays due to many unforeseen weather conditions. The project manager needs to predict the potential impact on the project completion dates and communicate this. What **approach** should you take?",
+                options: {
+                    A: "Update the Gantt chart with the new weather delay information and manually adjust the timeline.",
+                    B: "Use a **Monte Carlo simulation** to predict the **probability of various completion dates**.",
+                    C: "Apply CPM analysis to identify which activities can be fast-tracked.",
+                    D: "Perform a cost benefit analysis to decide whether to hire additional resources to mitigate the delays.",
+                },
+                correct: "B",
+                explanation: "The need to predict the *potential impact* and *various outcomes* under uncertain conditions (unforeseen weather) is best modeled using **Monte Carlo Simulation** (B). It runs thousands of scenarios to determine the probability distribution of the final completion date.",
+                type: "single",
+                category: "Terms/Tools",
+            },
+        ];
+
+        // Global variable for the currently displayed quiz set
+        let activeQuizData = []; 
+        
+        // Global State Variables
+        let currentQuestionIndex = 0;
+        let userAnswers = []; // Initialized when activeQuizData is set
+        let score = 0;
+
+        const container = document.getElementById('quiz-container');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const explanationText = document.getElementById('explanation-text');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackIconContainer = document.getElementById('feedback-icon-container');
+        const nextButton = document.getElementById('next-button');
+        const prevButton = document.getElementById('prev-button');
+        const scoreText = document.getElementById('score-text');
+        const progressIndicator = document.getElementById('progress-indicator');
+        const progressText = document.getElementById('progress-text');
+        const categoryFilter = document.getElementById('category-filter');
+        const filteredCount = document.getElementById('filtered-count');
+
+
+        // Helper function to dynamically update the icons
+        const updateLucideIcons = () => {
+            if (typeof lucide !== 'undefined' && lucide.createIcons) {
+                lucide.createIcons();
+            }
+        };
+
+        // --- Core Quiz Logic ---
+        
+        const isCorrectAnswer = (qData, currentSelection) => {
+             if (currentSelection === null) return false;
+             
+             if (qData.type === 'multi') {
+                return Array.isArray(qData.correct) && 
+                       Array.isArray(currentSelection) && 
+                       qData.correct.length === currentSelection.length && 
+                       qData.correct.every(val => currentSelection.includes(val));
+            } else {
+                return currentSelection === qData.correct;
+            }
+        }
+
+        const loadQuestion = (index) => {
+            if (activeQuizData.length === 0) {
+                 document.getElementById('question-card').innerHTML = '<p class="text-center text-2xl text-red-600 font-bold">No questions available in this category.</p>';
+                 updateNavigation();
+                 updateScoreDisplay();
+                 return;
+            }
+
+            // Ensure index is valid for the current filtered set
+            index = Math.min(Math.max(0, index), activeQuizData.length - 1);
+            const qData = activeQuizData[index];
+            currentQuestionIndex = index;
+
+            // Update Progress
+            const percentage = ((index + 1) / activeQuizData.length) * 100;
+            progressIndicator.style.width = `${percentage}%`;
+            progressText.textContent = `Question ${index + 1} of ${activeQuizData.length}`;
+            
+            // Update Question
+            const typeLabel = qData.type === 'multi' ? " (Select Two)" : "";
+            questionText.innerHTML = `Q${qData.id}${typeLabel}: ${qData.q}`;
+            
+            optionsContainer.innerHTML = '';
+            
+            // Render Options
+            const isAnswered = userAnswers[index] !== null;
+            const currentSelection = userAnswers[index];
+
+            for (const [key, value] of Object.entries(qData.options)) {
+                const button = document.createElement('button');
+                button.className = 'w-full text-left p-4 border border-gray-300 rounded-lg transition-all duration-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-white';
+                button.innerHTML = `<span class="font-bold mr-2">${key}:</span> ${value}`;
+                button.setAttribute('data-key', key);
+
+                if (isAnswered) {
+                    let isSelected = false;
+                    
+                    if (qData.type === 'multi') {
+                        isSelected = Array.isArray(currentSelection) && currentSelection.includes(key); 
+                    } else {
+                        isSelected = currentSelection === key;
+                    }
+
+                    const isCorrectOption = qData.type === 'multi' 
+                        ? (Array.isArray(qData.correct) && qData.correct.includes(key))
+                        : (key === qData.correct);
+
+                    if (isCorrectOption) {
+                        button.classList.add('correct-answer');
+                        button.classList.add('font-bold');
+                    } else if (isSelected && !isCorrectOption) {
+                        button.classList.add('incorrect-answer');
+                    }
+                    button.classList.add('interact-disabled');
+
+                } else {
+                    button.classList.add('hover:bg-indigo-50', 'hover:border-indigo-400');
+                    button.onclick = (e) => handleAnswerClick(e, qData.type);
+                    
+                    // Highlight multi-select potential selection before processing
+                    if (qData.type === 'multi' && Array.isArray(currentSelection) && currentSelection.includes(key)) {
+                        button.classList.add('bg-indigo-200'); 
+                    }
+                }
+                optionsContainer.appendChild(button);
+            }
+
+            // Render Feedback Area
+            renderFeedback(index);
+
+            // Update Navigation and Score
+            updateNavigation();
+            updateScoreDisplay();
+            
+            // Re-render Lucide icons after DOM manipulation
+            updateLucideIcons();
+        };
+
+        const handleAnswerClick = (e, type) => {
+            const selectedKey = e.currentTarget.getAttribute('data-key');
+            const qData = activeQuizData[currentQuestionIndex];
+            
+            let currentSelection = userAnswers[currentQuestionIndex] || (type === 'multi' ? [] : null);
+            
+            if (type === 'multi') {
+                if (!Array.isArray(currentSelection)) currentSelection = [];
+                
+                if (currentSelection.includes(selectedKey)) {
+                    currentSelection = currentSelection.filter(key => key !== selectedKey);
+                } else if (currentSelection.length < qData.correct.length) {
+                    currentSelection.push(selectedKey);
+                } else {
+                    // Maximum selections reached
+                    return; 
+                }
+                
+                userAnswers[currentQuestionIndex] = currentSelection.length > 0 ? currentSelection : null;
+                
+                // Re-render to show current selection status (highlighting buttons)
+                loadQuestion(currentQuestionIndex);
+                
+                // If max selections reached, commit the answer (which is handled by loadQuestion)
+                if (currentSelection.length === qData.correct.length) {
+                    // Load the question again to lock buttons and show feedback immediately
+                    loadQuestion(currentQuestionIndex);
+                }
+                return;
+            } else {
+                // Single-select logic
+                userAnswers[currentQuestionIndex] = selectedKey;
+                // Load the question again to lock buttons and show feedback immediately
+                loadQuestion(currentQuestionIndex);
+            }
+        };
+        
+        const renderFeedback = (index) => {
+            const qData = activeQuizData[index];
+            const currentSelection = userAnswers[index];
+            const isAnswered = currentSelection !== null;
+            
+            feedbackArea.classList.add('hidden');
+            
+            if (isAnswered) {
+                feedbackArea.classList.remove('hidden');
+                explanationText.textContent = qData.explanation;
+
+                let isCorrect = isCorrectAnswer(qData, currentSelection);
+
+                if (isCorrect) {
+                    feedbackTitle.textContent = "Correct Answer!";
+                    feedbackIconContainer.innerHTML = '<i data-lucide="check-circle" class="w-6 h-6 text-green-600"></i>';
+                    feedbackArea.classList.add('correct-answer');
+                    feedbackArea.classList.remove('incorrect-answer');
+                } else {
+                    feedbackTitle.textContent = "Incorrect Answer!";
+                    feedbackIconContainer.innerHTML = '<i data-lucide="x-circle" class="w-6 h-6 text-red-600"></i>';
+                    feedbackArea.classList.add('incorrect-answer');
+                    feedbackArea.classList.remove('correct-answer');
+                }
+            }
+        };
+
+
+        // --- Navigation and State Updates ---
+
+        const updateNavigation = () => {
+            prevButton.disabled = currentQuestionIndex === 0;
+            nextButton.disabled = currentQuestionIndex === activeQuizData.length - 1 || activeQuizData.length === 0;
+
+            // Customize Next button text
+            if (currentQuestionIndex === activeQuizData.length - 1) {
+                nextButton.innerHTML = `Finish Quiz <i data-lucide="flag" class="w-4 h-4 inline align-middle ml-1"></i>`;
+            } else {
+                nextButton.innerHTML = `Next <i data-lucide="arrow-right" class="w-4 h-4 inline align-middle ml-1"></i>`;
+            }
+        };
+
+        const updateScoreDisplay = () => {
+            score = 0;
+            for (let i = 0; i < activeQuizData.length; i++) {
+                const qData = activeQuizData[i];
+                const answer = userAnswers[i];
+                
+                if (isCorrectAnswer(qData, answer)) {
+                    score++;
+                }
+            }
+            scoreText.textContent = `Score: ${score} / ${activeQuizData.length}`;
+        };
+
+        // --- Category Filter Logic ---
+        
+        const handleCategoryChange = () => {
+            const selectedCategory = categoryFilter.value;
+            const originalLength = originalQuizData.length;
+            
+            if (selectedCategory === 'All') {
+                activeQuizData = originalQuizData;
+            } else {
+                activeQuizData = originalQuizData.filter(q => q.category === selectedCategory);
+            }
+            
+            // Reset quiz state for the new filtered set
+            userAnswers = new Array(activeQuizData.length).fill(null);
+            currentQuestionIndex = 0;
+            
+            filteredCount.textContent = `(${activeQuizData.length} questions loaded)`;
+            
+            // Load the first question of the new set, or display a message if empty
+            if (activeQuizData.length > 0) {
+                 document.getElementById('question-card').style.display = 'block';
+                 loadQuestion(0);
+            } else {
+                document.getElementById('question-card').innerHTML = '<p class="text-center text-2xl text-red-600 font-bold">No questions found for this category.</p>';
+                updateNavigation();
+                updateScoreDisplay();
+            }
+        };
+
+        // --- Event Listeners ---
+
+        nextButton.addEventListener('click', () => {
+            if (currentQuestionIndex < activeQuizData.length - 1) {
+                loadQuestion(currentQuestionIndex + 1);
+            } else if (currentQuestionIndex === activeQuizData.length - 1) {
+                const finalScore = score;
+                const totalQuestions = activeQuizData.length;
+                const message = `Quiz Finished! Your final score is ${finalScore} out of ${totalQuestions}. You can review your answers using the Previous button.`;
+                
+                const finishMessageElement = document.createElement('div');
+                finishMessageElement.className = 'fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50';
+                finishMessageElement.innerHTML = `
+                    <div class="bg-white p-8 rounded-xl shadow-2xl text-center max-w-sm w-full">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4">Quiz Complete!</h3>
+                        <p class="text-lg text-gray-700">${message}</p>
+                        <button onclick="this.parentNode.parentNode.remove()" class="mt-6 button-color text-white px-6 py-2 rounded-lg font-medium">Close</button>
+                    </div>
+                `;
+                document.body.appendChild(finishMessageElement);
+            }
+        });
+
+        prevButton.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                loadQuestion(currentQuestionIndex - 1);
+            }
+        });
+        
+        categoryFilter.addEventListener('change', handleCategoryChange);
+        
+        // --- Initialization ---
+        
+        window.onload = () => {
+            handleCategoryChange(); // Initial load of all questions
+            updateLucideIcons();
+        };
+
+    </script>
+</body>
+</html>
